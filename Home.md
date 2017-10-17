@@ -144,3 +144,89 @@ module.exports = {
 `异步数据`
 
 - 在page中实现asyncData方法获取数据，然后使用this即可访问
+
+## async-compoent-injection
+
+`动态组件注入`
+
+- 在pages目录中增加一个动态的page：_slug.vue，这个page在路由上匹配任何page
+- 在_slug.vue里面通过动态加载组件
+```js
+<template>
+  <div class="post">
+    <component :is="component"/>
+  </div>
+</template>
+
+<script>
+// See https://vuejs.org/v2/guide/components.html#Advanced-Async-Components
+const getPost = (slug) => ({
+  component: import(`@/posts/${slug}`),
+  error: require('@/posts/404')
+})
+export default {
+  beforeCreate () {
+    this.component = () => getPost(this.$route.params.slug)
+  }
+}
+</script>
+```
+- 在nuxt.config.js配置动态路由(for static - nuxt generate)
+
+```js
+// https://zh.nuxtjs.org/api/configuration-generate#generate-属性配置
+  generate: {
+    routes: [
+      '/deep-dive-into-ocean',
+      '/welcome-to-my-blog'
+    ]
+  }
+```
+
+## auth-routes
+
+`路由校验`
+
+- 增加middleware
+```js
+export default function({ store, error }) {
+  if (!store.state.authUser) {
+    error({
+      message: 'You are not connected',
+      statusCode: 403
+    })
+  }
+}
+```
+- 在page页面里面添加middleware属性`middleware: 'auth'`
+
+## dynamic-components
+
+`动态组件`
+
+- 利用webpack的import，动态载入
+- /* webpackChunkName: "components/code" */  可以修改生成文件名称
+
+
+## dynamic-layouts
+
+- `动态layout`
+- nuxt.config.js 里面也可以应用middleware
+```js
+router: {
+    middleware: ['mobile']
+  }
+```
+- 在page里面`layout: ({ isMobile }) => isMobile ? 'mobile' : 'default'
+
+## global-css
+
+`全局CSS`
+
+- nuxt.config.js
+```js
+css: [
+    'bulma/css/bulma.css',
+    '~/css/main.css'
+  ],
+```
