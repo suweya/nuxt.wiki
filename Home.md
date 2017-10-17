@@ -1,5 +1,7 @@
 Welcome to the nuxt wiki!
 
+[TOC]
+
 # examples
 
 ## helloworld
