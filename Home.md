@@ -1,7 +1,5 @@
 Welcome to the nuxt wiki!
 
-[TOC]
-
 # examples
 
 ## helloworld
@@ -67,3 +65,82 @@ export default {
 - nuxt.config.js配置
   - loading 配置loading组件
 - 在loading组件中实现钩子函数`start` `finish`
+
+## custom-layouts
+
+`自定义layout`
+
+- 在layouts目录下添加布局文件
+- 在page中添加layout属性指定使用的布局
+- layouts目录中的error.vue和default.vue是默认名称
+
+## custom-routes
+
+`配置路由`
+
+- _id 动态路由
+- validate校验
+
+> [validate方法](https://zh.nuxtjs.org/api/pages-validate#validate-方法)
+
+## custom-server
+
+`自定义Server`
+
+```js
+const app = require('express')()
+const { Nuxt, Builder } = require('nuxt')
+
+const host = process.env.HOST || '127.0.0.1'
+const port = process.env.PORT || 3000
+
+// 设置Nuxt配置
+let config = require('./nuxt.config.js')
+config.dev = !(process.env.NODE_ENV === 'production')
+
+const nuxt = new Nuxt(config)
+
+if (config.dev) {
+  const builder = new Builder(nuxt);
+  builder.build()
+}
+
+app.use(nuxt.render)
+
+app.listen(port, host)
+console.log('Server listening on ' + host + ':' + port)
+
+```
+
+## custom-build
+
+`自定义构建`
+
+```js
+module.exports = {
+  build: {
+    filenames: {
+      css: 'styles.[chunkhash].css', // default : common.[chunkhash].css
+      manifest: 'manifest.[hash].js', // default : manifest.[hash].js
+      vendor: 'vendor.[hash].js', // default : verdor.bundle.[hash].js
+      app: 'app.[chunkhash].js' // default : nuxt.bundle.[chunkhash].js
+    },
+    vendor: ['lodash'],
+    extend(config, { dev }) {
+      if (dev) {
+        config.devtool = 'eval-source-map'
+      }
+      const urlLoader = config.module.rules.find((loader) => loader.loader === 'url-loader')
+      // Increase limit to 100KB
+      urlLoader.query.limit = 100000
+    }
+  }
+}
+
+```
+
+## async-data
+
+`异步数据`
+
+- 在page中实现asyncData方法获取数据，然后使用this即可访问
