@@ -230,3 +230,10 @@ css: [
     '~/css/main.css'
   ],
 ```
+
+## layout-transition
+
+`配置全局的transition`
+
+- 在nuxt.config.js配置transition属性，全局配置
+- 在page页面配置transition属性，局部配置
